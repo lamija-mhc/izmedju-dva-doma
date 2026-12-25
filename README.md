@@ -10,11 +10,17 @@ Igrivi demo sada ima 10 scena, 15 izbora i tri završetka: odlazak zajedno, vije
 
 Potrebni su Node.js 20 ili noviji, npm i Docker Desktop (ili lokalni PostgreSQL).
 
+### Brza proba igre
+
+Za kratku probu bez instalacije otvori `prototype.html` u browseru. To je samostalna igriva demonstracija.
+
+### Pokretanje cijele aplikacije
+
+U PowerShellu, iz glavnog foldera projekta:
+
 ```bash
 docker compose up -d db
-cd server
-cp .env.example .env
-cd ..
+Copy-Item server/.env.example server/.env
 npm install
 npm run db:generate
 npm run db:migrate
@@ -24,7 +30,7 @@ npm run dev
 
 Otvori `http://localhost:5173`. API je na `http://localhost:4000`; provjera rada je `GET /api/health`.
 
-Za Windows PowerShell kopiraj varijable naredbom `Copy-Item server/.env.example server/.env`. Prije dijeljenja repozitorija promijeni `JWT_SECRET` u lokalnom `.env`. `.env` i lozinke su ignorisani u Git-u.
+Prije javnog deploya promijeni `JWT_SECRET` u lokalnom `.env`. `.env` i lozinke su ignorisani u Git-u.
 
 Prva registracija: pošto je ovo samo razvojni kostur, kreiraj demo račun jednom pozivom:
 
