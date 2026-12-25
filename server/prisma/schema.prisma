@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  playthroughs Playthrough[]
+}
+
+model Story {
+  id        String   @id @default(cuid())
+  title     String
+  summary   String   @default("")
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  scenes    Scene[]
+}
+
+model Scene {
+  id          String   @id @default(cuid())
+  storyId     String
+  slug        String
+  title       String
+  body        String   @db.Text
+  orderIndex  Int      @default(0)
+  isEnding    Boolean  @default(false)
+  story       Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  choices     Choice[] @relation("SourceScene")
+  nextChoices Choice[] @relation("TargetScene")
+  playthroughs Playthrough[]
+  @@unique([storyId, slug])
+}
+
+model Choice {
+  id            String @id @default(cuid())
+  sceneId       String
+  nextSceneId   String?
+  label         String
+  effects       Json   @default("{}")
+  scene         Scene  @relation("SourceScene", fields: [sceneId], references: [id], onDelete: Cascade)
+  nextScene     Scene? @relation("TargetScene", fields: [nextSceneId], references: [id], onDelete: SetNull)
+}
+
+model Playthrough {
+  id             String   @id @default(cuid())
+  userId         String
+  storyId        String
+  currentSceneId String?
+  state          Json     @default("{}")
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentScene   Scene?   @relation(fields: [currentSceneId], references: [id], onDelete: SetNull)
+}
+
+model Testimony {
+  id            String   @id @default(cuid())
+  title         String
+  text          String   @db.Text
+  speakerLabel  String?
+  sourceName    String
+  sourceUrl     String?
+  consentStatus String   @default("pending")
+  verified      Boolean  @default(false)
+  published     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+

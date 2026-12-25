@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { prisma } from '../index.js';
+import { requireAuth } from '../middleware/requireAuth.js';
+const router = Router();
+const schema = z.object({ title: z.string().min(1), text: z.string().min(1), speakerLabel: z.string().optional().nullable(), sourceName: z.string().min(1), sourceUrl: z.string().url().optional().nullable(), consentStatus: z.enum(['pending','approved','restricted','declined']).optional(), verified: z.boolean().optional(), published: z.boolean().optional() });
+router.get('/', async (_req,res,next) => { try { res.json(await prisma.testimony.findMany({ where:{published:true,verified:true,consentStatus:'approved'}, orderBy:{createdAt:'desc'} })); } catch(e){next(e);} });
+router.get('/manage', requireAuth, async (_req,res,next) => { try { res.json(await prisma.testimony.findMany({orderBy:{updatedAt:'desc'}})); } catch(e){next(e);} });
+router.post('/', requireAuth, async (req,res,next) => { try { res.status(201).json(await prisma.testimony.create({data:schema.parse(req.body)})); } catch(e){next(e);} });
+router.put('/:id', requireAuth, async (req,res,next) => { try { res.json(await prisma.testimony.update({where:{id:req.params.id},data:schema.partial().parse(req.body)})); } catch(e){next(e);} });
+router.delete('/:id', requireAuth, async (req,res,next) => { try { await prisma.testimony.delete({where:{id:req.params.id}}); res.status(204).end(); } catch(e){next(e);} });
+export default router;

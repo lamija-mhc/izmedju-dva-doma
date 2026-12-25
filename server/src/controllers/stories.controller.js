@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { prisma } from '../index.js';
+import { requireAuth } from '../middleware/requireAuth.js';
+const router = Router();
+const schema = z.object({ title: z.string().trim().min(1).max(160), summary: z.string().max(2000).optional(), published: z.boolean().optional() });
+router.get('/', async (_req, res, next) => { try { res.json(await prisma.story.findMany({ where: { published: true }, include: { scenes: { orderBy: { orderIndex: 'asc' }, include: { choices: true } } }, orderBy: { createdAt: 'desc' } })); } catch (e) { next(e); } });
+router.get('/manage', requireAuth, async (_req, res, next) => { try { res.json(await prisma.story.findMany({ include: { _count: { select: { scenes: true } } }, orderBy: { updatedAt: 'desc' } })); } catch (e) { next(e); } });
+router.get('/:id', async (req, res, next) => { try { const story = await prisma.story.findUnique({ where: { id: req.params.id }, include: { scenes: { orderBy: { orderIndex: 'asc' }, include: { choices: true } } } }); if (!story || (!story.published && !req.headers.authorization)) return res.status(404).json({ error: 'Priča nije pronađena.' }); res.json(story); } catch (e) { next(e); } });
+router.post('/', requireAuth, async (req, res, next) => { try { res.status(201).json(await prisma.story.create({ data: schema.parse(req.body) })); } catch (e) { next(e); } });
+router.put('/:id', requireAuth, async (req, res, next) => { try { res.json(await prisma.story.update({ where: { id: req.params.id }, data: schema.partial().parse(req.body) })); } catch (e) { next(e); } });
+router.delete('/:id', requireAuth, async (req, res, next) => { try { await prisma.story.delete({ where: { id: req.params.id } }); res.status(204).end(); } catch (e) { next(e); } });
+router.post('/:id/scenes', requireAuth, async (req, res, next) => { try { const data = z.object({ slug: z.string().min(1), title: z.string().min(1), body: z.string().min(1), orderIndex: z.number().int().default(0), isEnding: z.boolean().default(false) }).parse(req.body); res.status(201).json(await prisma.scene.create({ data: { ...data, storyId: req.params.id } })); } catch (e) { next(e); } });
+export default router;

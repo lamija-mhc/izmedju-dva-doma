@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { prisma } from '../index.js';
+import { requireAuth } from '../middleware/requireAuth.js';
+const router=Router(); router.use(requireAuth);
+router.post('/',async(req,res,next)=>{try{const data=z.object({storyId:z.string(),currentSceneId:z.string().optional(),state:z.record(z.unknown()).default({})}).parse(req.body);const story=await prisma.story.findUnique({where:{id:data.storyId}});if(!story)return res.status(404).json({error:'Priča nije pronađena.'});res.status(201).json(await prisma.playthrough.create({data:{...data,userId:req.user.sub}}));}catch(e){next(e);}});
+router.get('/',async(req,res,next)=>{try{res.json(await prisma.playthrough.findMany({where:{userId:req.user.sub},include:{currentScene:true},orderBy:{updatedAt:'desc'}}));}catch(e){next(e);}});
+router.get('/:id',async(req,res,next)=>{try{const p=await prisma.playthrough.findFirst({where:{id:req.params.id,userId:req.user.sub},include:{currentScene:{include:{choices:true}}}});if(!p)return res.status(404).json({error:'Igra nije pronađena.'});res.json(p);}catch(e){next(e);}});
+router.put('/:id',async(req,res,next)=>{try{const owned=await prisma.playthrough.findFirst({where:{id:req.params.id,userId:req.user.sub}});if(!owned)return res.status(404).json({error:'Igra nije pronađena.'});const data=z.object({currentSceneId:z.string().nullable().optional(),state:z.record(z.unknown()).optional()}).parse(req.body);res.json(await prisma.playthrough.update({where:{id:owned.id},data}));}catch(e){next(e);}});
+router.delete('/:id',async(req,res,next)=>{try{const owned=await prisma.playthrough.findFirst({where:{id:req.params.id,userId:req.user.sub}});if(!owned)return res.status(404).json({error:'Igra nije pronađena.'});await prisma.playthrough.delete({where:{id:owned.id}});res.status(204).end();}catch(e){next(e);}});
+export default router;

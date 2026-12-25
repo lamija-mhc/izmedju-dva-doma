@@ -1,0 +1,13 @@
+node_modules/
+**/node_modules/
+client/dist/
+client/public/music/*.mp3
+server/dist/
+.env
+.env.*
+!.env.example
+coverage/
+.DS_Store
+*.log
+
+.idea/
