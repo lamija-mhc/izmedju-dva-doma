@@ -3,9 +3,6 @@ name: Deploy playable prototype to GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - prototype.html
-      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
