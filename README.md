@@ -4,7 +4,7 @@ Git spreman početni kostur web aplikacije: React + Vite frontend, Express MVC A
 
 Demo sadržaj je fikcionalan. Nema stvarnih ratnih citata u bazi. Svjedočenje se javno prikazuje samo kad su `verified=true`, `published=true` i `consentStatus=approved`.
 
-Igrivi demo sada ima 10 scena, 15 izbora i tri završetka: odlazak zajedno, vijest o ocu i razdvojenost od brata. Ilustracije u `client/public/scenes/sarajevo-scenes.png` su originalne umjetničke rekonstrukcije za devet različitih trenutaka; nisu historijske fotografije niti dokumentarni dokaz.
+Samostalna demonstracija `prototype.html` ima 13 scena. Cijela aplikacija, nakon pokretanja API-ja i baze, učitava priču sa 31 scenom, 73 izbora i tri završetka: odlazak zajedno, razdvojenost od brata i završetak nakon vijesti o ocu. Ilustracije u `client/public/scenes/sarajevo-scenes.png` su originalne umjetničke rekonstrukcije za različite trenutke; nisu historijske fotografije niti dokumentarni dokaz.
 
 ## Pokretanje lokalno
 
